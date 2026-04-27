@@ -1,0 +1,84 @@
+version: "3.9"
+
+networks:
+  healthdata-net:
+    name: healthdata-net
+    driver: bridge
+
+volumes:
+  minio_data:
+  postgres_data:
+  sqlserver_data:
+  oracle_data:
+  spark_data:
+  airflow_data:
+  grafana_data:
+  ollama_data:
+
+services:
+  # =========================================================================
+  # Profile: storage (MinIO ADLS-Gen2 Stand-in & PostgreSQL + pgvector)
+  # =========================================================================
+  minio:
+    image: minio/minio:RELEASE.2024-05-10T01-41-38Z
+    container_name: healthdata-minio
+    profiles: ["storage", "all"]
+    networks:
+      - healthdata-net
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: admin
+      MINIO_ROOT_PASSWORD: password123
+    volumes:
+      - minio_data:/data
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  minio-init:
+    image: minio/mc:RELEASE.2024-05-09T17-04-24Z
+    container_name: healthdata-minio-init
+    profiles: ["storage", "all"]
+    networks:
+      - healthdata-net
+    depends_on:
+      minio:
+        condition: service_started
+    entrypoint: >
+      /bin/sh -c "
+      sleep 2;
+      mc alias set local http://minio:9000 admin password123;
+      mc mb -p local/raw-data;
+      mc mb -p local/lakehouse-bronze;
+      mc mb -p local/lakehouse-silver;
+      mc mb -p local/lakehouse-gold;
+      mc mb -p local/iceberg-warehouse;
+      mc anonymous set download local/lakehouse-gold;
+      echo 'MinIO Buckets initialized successfully';
+      exit 0;
+      "
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: healthdata-postgres
+    profiles: ["storage", "all"]
+    networks:
+      - healthdata-net
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: healthdata
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
