@@ -82,3 +82,47 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  # =========================================================================
+  # Profile: sources (Heterogeneous Enterprise EHR Database Mocks)
+  # =========================================================================
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: healthdata-sqlserver
+    profiles: ["sources", "all"]
+    platform: linux/amd64
+    networks:
+      - healthdata-net
+    ports:
+      - "1433:1433"
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Password123!"
+      MSSQL_PID: "Express"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Password123!' -C -Q 'SELECT 1' || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  oracle:
+    image: gvenzl/oracle-free:latest
+    container_name: healthdata-oracle
+    profiles: ["sources", "all"]
+    networks:
+      - healthdata-net
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: "Password123!"
+      APP_USER: "health_app"
+      APP_USER_PASSWORD: "Password123!"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
