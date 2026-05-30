@@ -200,3 +200,50 @@ services:
     volumes:
       - ./config/spark/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
     command: /opt/spark/bin/spark-class org.apache.spark.deploy.worker.Worker spark://spark-master:7077
+
+  # =========================================================================
+  # Profile: orchestration (Apache Airflow 2.10)
+  # =========================================================================
+  airflow-init:
+    image: apache/airflow:2.10.2-python3.11
+    container_name: healthdata-airflow-init
+    profiles: ["orchestration", "all"]
+    networks:
+      - healthdata-net
+    environment:
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:password123@postgres:5432/healthdata
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: admin
+      _AIRFLOW_WWW_USER_PASSWORD: password123
+    command: version
+
+  airflow-webserver:
+    image: apache/airflow:2.10.2-python3.11
+    container_name: healthdata-airflow-webserver
+    profiles: ["orchestration", "all"]
+    networks:
+      - healthdata-net
+    ports:
+      - "8085:8080"
+    environment:
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:password123@postgres:5432/healthdata
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__WEBSERVER__SECRET_KEY: "supersecretkeyforairflow"
+    volumes:
+      - airflow_data:/opt/airflow
+    command: webserver
+
+  airflow-scheduler:
+    image: apache/airflow:2.10.2-python3.11
+    container_name: healthdata-airflow-scheduler
+    profiles: ["orchestration", "all"]
+    networks:
+      - healthdata-net
+    environment:
+      AIRFLOW__CORE__SQL_ALCHEMY_CONN: postgresql+psycopg2://postgres:password123@postgres:5432/healthdata
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    volumes:
+      - airflow_data:/opt/airflow
+    command: scheduler
