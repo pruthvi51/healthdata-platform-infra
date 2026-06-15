@@ -247,3 +247,36 @@ services:
     volumes:
       - airflow_data:/opt/airflow
     command: scheduler
+
+  # =========================================================================
+  # Profile: observability (OpenTelemetry Collector & Grafana)
+  # =========================================================================
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.99.0
+    container_name: healthdata-otel-collector
+    profiles: ["observability", "all"]
+    networks:
+      - healthdata-net
+    ports:
+      - "4317:4317"
+      - "4318:4318"
+      - "8889:8889"
+    volumes:
+      - ./config/otel/otel-collector-config.yaml:/etc/otelcol-contrib/config.yaml:ro
+    command: ["--config=/etc/otelcol-contrib/config.yaml"]
+
+  grafana:
+    image: grafana/grafana:10.4.2
+    container_name: healthdata-grafana
+    profiles: ["observability", "all"]
+    networks:
+      - healthdata-net
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: password123
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./config/grafana/provisioning:/etc/grafana/provisioning:ro
