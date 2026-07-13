@@ -1,0 +1,21 @@
+site_name: HealthData Platform Infrastructure
+site_description: Documentation for HealthData Shared Infrastructure and Compose Profiles
+site_author: Pruthvi Nag Gattu
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: teal
+      accent: deep purple
+    - scheme: slate
+      primary: teal
+      accent: deep purple
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - content.code.copy
+nav:
+  - Home: index.md
+  - Architecture: architecture.md
+  - Compose Profiles: profiles.md
+  - Data Generator: generator.md
