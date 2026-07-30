@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software in your research or applications, please cite it as below."
+authors:
+- family-names: "Gattu"
+  given-names: "Pruthvi Nag"
+title: "HealthData Platform Infrastructure: Composable Cloud-Native Healthcare Data Engineering Stack"
+version: 1.0.0
+date-released: 2026-09-18
+url: "https://github.com/pruthvi51/healthdata-platform-infra"
