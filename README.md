@@ -85,3 +85,14 @@ make up-observability
 # Generate 1,000 synthetic patients with full FHIR/EHR clinical histories
 make seed-small
 ```
+
+## Research & Education Citation
+If you use this infrastructure in research or academic work:
+```bibtex
+@software{gattu2026healthinfra,
+  author = {Gattu, Pruthvi Nag},
+  title = {HealthData Platform Infrastructure},
+  year = {2026},
+  url = {https://github.com/pruthvi51/healthdata-platform-infra}
+}
+```
