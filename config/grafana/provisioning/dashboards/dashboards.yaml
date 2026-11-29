@@ -1,10 +1,13 @@
 apiVersion: 1
+
 providers:
-  - name: 'default'
+  - name: "HealthData Platform Dashboards"
     orgId: 1
-    folder: 'HealthData Platform'
+    folder: "HealthData Platform"
     type: file
     disableDeletion: false
-    editable: true
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
     options:
       path: /etc/grafana/provisioning/dashboards
+      foldersFromFilesStructure: false
